@@ -30,4 +30,35 @@ class DemoControllerTest {
     private MockMvc mockMvc;
 
     // add your test cases here
+    @Test
+    public void testBasicFunctionality() throws Exception {
+        mockMvc.perform(get("/remove").param("input", "eloquent"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("loquen"));
+
+        mockMvc.perform(get("/remove").param("input", "hello"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("ell"));
+    }
+
+    @Test
+    public void testEdgeCases() throws Exception {
+        mockMvc.perform(get("/remove").param("input", "ab"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
+
+        mockMvc.perform(get("/remove").param("input", "a"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/remove").param("input", ""))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSpecialCharacters() throws Exception {
+        mockMvc.perform(get("/remove").param("input", "_123_%qwerty+"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("123_%qwerty"));
+    }
 }
+
